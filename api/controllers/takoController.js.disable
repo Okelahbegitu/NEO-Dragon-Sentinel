@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const env = require('../../config/env');
 const client = require('../../index');
 
-const tacoDonation = require('../../function/taco_donation');
+const tacoDonation = require('../../function/taco_donation.js.disable');
 const target_donation = require('../../models/target_donation');
 
 function isValidWebhookSignature(payload, signature) {

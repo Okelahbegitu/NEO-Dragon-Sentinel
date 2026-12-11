@@ -14,7 +14,6 @@ const app = express();
 app.use(cors({
     allowedHeaders: [
         'Content-Type',
-        'x-tako-signature',
         'bypass-tunnel-reminder',
     ],
 }));
@@ -33,4 +32,12 @@ app.listen(env.EXPRESS_PORT, () => {
     console.log(
         `API is running on http://localhost:${env.EXPRESS_PORT}`
     );
+});
+
+app.get("/", (req, res) => {
+    res.send("Server is running!");
+});
+
+app.listen(3001, () => {
+    console.log("Server running on port 3001");
 });

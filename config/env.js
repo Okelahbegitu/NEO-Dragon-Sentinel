@@ -18,6 +18,7 @@ module.exports = {
     CLIENT_ID: process.env.CLIENT_ID,
     GUILD_ID: process.env.GUILD_ID,
 
+
     // MySQL Database
     DB_HOST: process.env.DB_SERVER || process.env.DB_HOST || "localhost",
     DB_USER: process.env.DB_USER || "root",
@@ -26,7 +27,9 @@ module.exports = {
     DB_PORT: parseInt(process.env.DB_PORT || "3306"),
 
     ERROR_WEBHOOK: process.env.ERROR_WEBHOOK,
+    TRAKTEER_WEBTOKEN: process.env.TRAKTEER_WEBTOKEN,
     DEVELOPER_ID: process.env.DEVELOPER_ID,
+
 
     // API Keys
     TOTAL_VIRUS_KEY: process.env.TOTAL_VIRUS_KEY,
@@ -34,15 +37,13 @@ module.exports = {
     EXPRESS_PORT: parseInt(process.env.EXPRESS_PORT || "3001"),
     API_URL: process.env.API_URL || `http://localhost:${process.env.EXPRESS_PORT || 3001}`,
 
-    OWNER_ID : process.env.OWNER_ID || "270503879714537492",
-
-    TAKO_WEBTOKEN: process.env.TAKO_WEBTOKEN,
+    OWNER_ID: process.env.OWNER_ID || "270503879714537492",
 
     /**
      * Validation helper - tidak throw, cuma log warning
      */
     validate() {
-        const required = ['DISCORD_TOKEN', 'CLIENT_ID', 'DB_NAME', 'TAKO_WEBTOKEN'];
+        const required = ['DISCORD_TOKEN', 'CLIENT_ID', 'DB_NAME'];
         const missing = required.filter(key => !this[key]);
 
         if (missing.length > 0) {

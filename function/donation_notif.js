@@ -12,7 +12,7 @@ const config = require("../models/config_tb");
 const env = require("../config/env");
 const { Component } = require("discord.js");
 
-async function tacoDonation(taco_data, client) {
+async function notifDonation(data, client) {
     
 
     const embed_target_donation = new EmbedBuilder()
@@ -21,25 +21,25 @@ async function tacoDonation(taco_data, client) {
     
     const embed = new EmbedBuilder()
         .setTitle(
-            (target_donation_res != null && taco_data.amount + target_donation_res.current_amount >= target_donation_res.goal_amount) ? "🏆 Treasury Goal Reached" :
-            (taco_data.amount >= 100000) ? "👑 Royal Tribute" : 
-            (taco_data.amount >= 50000) ? "🔥 Grand Tribute" :
-            (taco_data.amount >= 10000) ? "💎 Honored Tribute" :
+            (target_donation_res != null && data.price + target_donation_res.current_amount >= target_donation_res.goal_amount) ? "🏆 Treasury Goal Reached" :
+            (data.price >= 100000) ? "👑 Royal Tribute" : 
+            (data.price >= 50000) ? "🔥 Grand Tribute" :
+            (data.price >= 10000) ? "💎 Honored Tribute" :
             "⚜️ New Tribute"
         )
         .setDescription(`**Terima kasih atas dukungannya!**`)
         .addFields(
-            { name: "👤 Donor", value: taco_data.gifterName || "Anonymous", inline: true },
-            { name: "💰 Amount", value: `Rp ${taco_data.amount.toLocaleString()}`, inline: true },
-            { name: "💬 Message", value: taco_data.message || "No message provided", inline: true }
+            { name: "👤 Donor", value: data.supporter_name || "Anonymous", inline: true },
+            { name: "💰 Amount", value: `Rp ${data.price.toLocaleString()}`, inline: true },
+            { name: "💬 Message", value: data.supporter_message || "No message provided", inline: true }
         )      .setColor(
-            (target_donation_res != null && taco_data.amount + target_donation_res.current_amount >= target_donation_res.goal_amount) ? "#FFE066" :
-            (taco_data.amount >= 100000) ? "#00BFFF" :
-            (taco_data.amount >= 50000) ? "#FF8C00" :
-            (taco_data.amount >= 10000) ? "#D4AF37" :
+            (target_donation_res != null && data.price + target_donation_res.current_amount >= target_donation_res.goal_amount) ? "#FFE066" :
+            (data.price >= 100000) ? "#00BFFF" :
+            (data.price >= 50000) ? "#FF8C00" :
+            (data.price >= 10000) ? "#D4AF37" :
             "#2ECC71"
         )
-        .setImage(taco_data.gifUrl);
+        .setImage(data.gifUrl);
     
     const embeded_button = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
@@ -47,16 +47,16 @@ async function tacoDonation(taco_data, client) {
             .setStyle(ButtonStyle.Link, ButtonStyle.Success)
             .setEmoji("💰")
             .setStyle(ButtonStyle.Link)
-            .setURL(`https://tako.id/LordEndo/gift`)
+            .setURL(`https://trakteer.id/lordendo/gift`)
     );
     
 
 
     if (target_donation_res) {
-        console.log(`Current amount before update: ${target_donation_res.current_amount}`);
-        console.log(`Amount to add: ${taco_data.amount}`);
-        console.log(`Current amount after update: ${target_donation_res.current_amount + taco_data.amount}`);
-        const progress = Math.floor(((target_donation_res.current_amount + taco_data.amount) / target_donation_res.goal_amount) * 100);
+        console.log(`Current price before update: ${target_donation_res.current_amount}`);
+        console.log(`price to add: ${data.price}`);
+        console.log(`Current price after update: ${target_donation_res.current_amount + data.price}`);
+        const progress = Math.floor(((target_donation_res.current_amount + data.price) / target_donation_res.goal_amount) * 100);
 
         // 1. Batasi progress maksimal 100 dan minimal 0 supaya tidak bug
         const clampedProgress = Math.min(Math.max(progress, 0), 100);
@@ -78,8 +78,8 @@ async function tacoDonation(taco_data, client) {
             .setDescription(`**${clampedProgress.toFixed(2)}% of target reached!**`)
             .setFooter({ text: target_donation_res.description })
             .addFields(
-                { name: "🎯 Target Amount", value: `Rp ${target_donation_res.goal_amount.toLocaleString('id-ID')}`, inline: true },
-                { name: "💰 Current Amount", value: `Rp ${target_donation_res.current_amount.toLocaleString('id-ID')}`, inline: true },
+                { name: "🎯 Target amount", value: `Rp ${target_donation_res.goal_amount.toLocaleString('id-ID')}`, inline: true },
+                { name: "💰 Current amount", value: `Rp ${target_donation_res.current_amount.toLocaleString('id-ID')}`, inline: true },
                 { name: "📊 Progress", value: `${progress_bar} ${progress.toFixed(2)}%`, inline: false }
             )
             .setColor("#ed37fa");
@@ -99,7 +99,7 @@ async function tacoDonation(taco_data, client) {
 
             //hanya muncul kalau menambah donasi dan jadi totalnya 25%, 50%, 75%, dan 100% dari target donasi
             const previousProgress = Math.floor((target_donation_res.current_amount / target_donation_res.goal_amount) * 100);
-            const newProgress = Math.floor(((target_donation_res.current_amount + taco_data.amount) / target_donation_res.goal_amount) * 100);
+            const newProgress = Math.floor(((target_donation_res.current_amount + data.price) / target_donation_res.goal_amount) * 100);
 
             if ((previousProgress < 25 && newProgress >= 25) ||
                 (previousProgress < 50 && newProgress >= 50) ||
@@ -116,4 +116,4 @@ async function tacoDonation(taco_data, client) {
     }
 }
 
-module.exports = tacoDonation;
+module.exports = notifDonation;

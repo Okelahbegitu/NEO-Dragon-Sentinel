@@ -1,27 +1,18 @@
 const express = require('express');
 
-const takoController =
-    require('../controllers/takoController');
-
 const youtubeController =
     require('../controllers/youtubeController');
 
+const TrakterController =
+    require('../controllers/trakterController');
+
 const router = express.Router();
-
-
-// Tako Donation
-router.post(
-    '/tako',
-    takoController.handleTako
-);
-
 
 // YouTube WebSub Verification
 router.get(
     '/youtube',
     youtubeController.verifyYoutube
 );
-
 
 // YouTube WebSub Notification
 router.post(
@@ -31,5 +22,8 @@ router.post(
     }),
     youtubeController.handleYoutube
 );
+
+//Trakter Donation
+router.post('/trakter', TrakterController.handleTrakter); //temp function
 
 module.exports = router;
