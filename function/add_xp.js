@@ -3,10 +3,19 @@ const achievement_table = require("../models/user_achievements_tb");
 
 const levelRewards = [
     { level: 5, roleId: "1487271116102701229", achievementId: 7 },
+    { level: 10, roleId: "1487271190919050240", achievementId: null },
+
+    { level: 15, roleId: "1583117869418291282", achievementId: null },
+    { level: 20, roleId: "1583117593084956702", achievementId: null },
+
     { level: 25, roleId: "1487271274597191851", achievementId: 8 },
+    { level: 35, roleId: "1583117449069334743", achievementId: null },
+
     { level: 50, roleId: "1487271507938775200", achievementId: 9 },
+    { level: 60, roleId: "1583117299014041751", achievementId: null },
     { level: 75, roleId: "1487271663413231737", achievementId: 10 },
-    { level: 100, roleId: "1032920319113052161", achievementId: 11 },
+    { level: 90, roleId: "1583116534149161021", achievementId: null },
+    { level: 100, roleId: "1487271946252193952", achievementId: 11 },
 ];
 
 async function unlockAchievement(userId, achievementId) {
@@ -40,14 +49,14 @@ async function add_xp(userOrMember, gain_xp, client = null) {
         user_level_data.xp += gain_xp;
         let levelUps = 0;
 
-        let max_xp = 50 * user_level_data.level ** 2;
+        let max_xp = 25* user_level_data.level ** 2;
 
         if (gain_xp > 0) {
             while (user_level_data.xp >= max_xp) {
                 user_level_data.xp -= max_xp;
                 user_level_data.level++;
                 levelUps += 1;
-                max_xp = 50 * user_level_data.level ** 2;
+                max_xp = 25* user_level_data.level ** 2;
 
                 if (member) {
                     const reward = levelRewards.find(({ level }) => level === user_level_data.level);
@@ -61,7 +70,7 @@ async function add_xp(userOrMember, gain_xp, client = null) {
         } else if (gain_xp < 0) {
             while (user_level_data.xp < 0 && user_level_data.level > 1) {
                 user_level_data.level--;
-                max_xp = 50 * user_level_data.level ** 2;
+                max_xp = 25* user_level_data.level ** 2;
                 user_level_data.xp += max_xp;
 
 
