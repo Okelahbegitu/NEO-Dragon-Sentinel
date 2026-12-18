@@ -14,6 +14,11 @@ const AutoReact = sequelize.define('AutoReact', {
     },
     emoji: {
         type: DataTypes.STRING
+    },
+    Type: {
+        type: DataTypes.ENUM('everything', 'media', 'link', 'text'),
+        allowNull: false,
+        defaultValue: 'everything'
     }
 }, {
     tableName: 'auto_react_tb',

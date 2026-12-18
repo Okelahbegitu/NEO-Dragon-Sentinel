@@ -33,7 +33,7 @@ module.exports = {
         } else {
             levelValue = user_level_data.level;
             xpValue = user_level_data.xp;
-            maxXp = 50 * user_level_data.level ** 2;
+            maxXp = 10 * user_level_data.level * (user_level_data.level + 9);
             progress = Math.floor((user_level_data.xp / maxXp) * 100);
 
             console.log(user_level_data.xp, maxXp, progress)

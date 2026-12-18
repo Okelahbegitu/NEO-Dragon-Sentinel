@@ -47,16 +47,29 @@ async function add_xp(userOrMember, gain_xp, client = null) {
         const [user_level_data] = await level_tb.findOrCreate({ where: { username_id: user.id }, defaults: { username_id: user.id, level: 1, xp: 0 } });
         const previousLevel = user_level_data.level;
         user_level_data.xp += gain_xp;
+        // add role for double check is already has role
+        if (member) {
+            for (const reward of levelRewards) {
+                if (user_level_data.level >= reward.level && !member.roles.cache.has(reward.roleId)) {
+                    console.log(`[add_xp] trying to add role ${reward.roleId} to ${user.id} at level ${user_level_data.level}`);
+                    await member.roles.add(reward.roleId).catch(() => null);
+                    if (reward.achievementId) {
+                        await unlockAchievement(user.id, reward.achievementId);
+                    }
+                }
+            }
+        }
+
         let levelUps = 0;
 
-        let max_xp = 25* user_level_data.level ** 2;
+        let max_xp = 10 * user_level_data.level * (user_level_data.level + 9);
 
         if (gain_xp > 0) {
             while (user_level_data.xp >= max_xp) {
                 user_level_data.xp -= max_xp;
                 user_level_data.level++;
                 levelUps += 1;
-                max_xp = 25* user_level_data.level ** 2;
+                max_xp = 10 * user_level_data.level * (user_level_data.level + 9);
 
                 if (member) {
                     const reward = levelRewards.find(({ level }) => level === user_level_data.level);
@@ -70,7 +83,7 @@ async function add_xp(userOrMember, gain_xp, client = null) {
         } else if (gain_xp < 0) {
             while (user_level_data.xp < 0 && user_level_data.level > 1) {
                 user_level_data.level--;
-                max_xp = 25* user_level_data.level ** 2;
+                max_xp = 10 * user_level_data.level * (user_level_data.level + 9);
                 user_level_data.xp += max_xp;
 
 
@@ -98,7 +111,7 @@ async function add_xp(userOrMember, gain_xp, client = null) {
             client.channels.fetch("1033321345037123604").then((channel) => {
                 if (!channel?.send) return;
 
-                channel.send(`🎉 <@${user.id}> naik ${levelUps} level dan sekarang level ${user_level_data.level}!`);
+                channel.send(`🎉 <@${user.id}> naik level ${user_level_data.level}!`);
             }).catch((err) => {
                 console.error("Error fetching channel for level up announcement:", err);
             });

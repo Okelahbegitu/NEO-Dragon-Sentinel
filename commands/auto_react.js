@@ -16,6 +16,31 @@ module.exports = {
             type: 3,
             required: true,
         },
+        {
+            name: 'type',
+            description: 'Pilih tipe auto react.',
+            type: 3,
+            required: true,
+            choices: [
+                {
+                    name: 'everything',
+                    value: 'everything',
+                },
+                {
+                    name: 'media',
+                    value: 'media',
+                },
+                {
+                    name: 'link',
+                    value: 'link',
+                },
+                {
+                    name: 'text',
+                    value: 'text',
+                },
+            ],
+
+        }
     ],
     async execute(interaction) {
         await cmd(interaction);

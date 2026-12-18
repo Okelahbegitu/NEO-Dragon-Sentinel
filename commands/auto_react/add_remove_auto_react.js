@@ -3,6 +3,7 @@ const { PermissionsBitField } = require("discord.js");
 module.exports = async function addAutoReact(interaction) {
     const targetChannel = interaction.options.getChannel("channel");
     const emoji = interaction.options.getString("emoji");
+    const type = interaction.options.getString("type");
     const tabel = require("../../models/auto_react");
 
 
@@ -14,20 +15,24 @@ module.exports = async function addAutoReact(interaction) {
         return;
     }
 
-    let alreadyExists = await tabel.findOne({ where: { channel_id: targetChannel.id, emoji:emoji } });
+    let alreadyExists = await tabel.findOne({
+        where: { channel_id: targetChannel.id, emoji: emoji, Type: type }
+    });
 
     if (alreadyExists) {
         //delete the existing entry
-        await tabel.destroy({ where: { channel_id: targetChannel.id, emoji:emoji } });
+        await tabel.destroy({
+            where: { channel_id: targetChannel.id, emoji: emoji, Type: type }
+        });
         await interaction.reply({
-            content: `Auto react untuk channel ${targetChannel} dengan emoji ${emoji} telah dihapus.`,
+            content: `Auto react untuk channel ${targetChannel} dengan emoji ${emoji} bertipe ${type} telah dihapus.`,
             ephemeral: true,
         });
     }else{
         //create a new entry
-        await tabel.create({ channel_id: targetChannel.id, emoji:emoji });
+        await tabel.create({ channel_id: targetChannel.id, emoji: emoji, Type: type });
         await interaction.reply({
-            content: `Auto react untuk channel ${targetChannel} dengan emoji ${emoji} telah ditambahkan.`,
+            content: `Auto react untuk channel ${targetChannel} dengan emoji ${emoji} bertipe ${type} telah ditambahkan.`,
             ephemeral: true,
         });
     }
