@@ -3,9 +3,9 @@ const achievement_table = require("../models/user_achievements_tb");
 
 const levelRewards = [
     { level: 5, roleId: "1487271116102701229", achievementId: 7 },
-    { level: 10, roleId: "1487271190919050240", achievementId: null },
+    { level: 10, roleId: "1583117869418291282", achievementId: null },
 
-    { level: 15, roleId: "1583117869418291282", achievementId: null },
+    { level: 15, roleId: "1583117731627147385", achievementId: null },
     { level: 20, roleId: "1583117593084956702", achievementId: null },
 
     { level: 25, roleId: "1487271274597191851", achievementId: 8 },
