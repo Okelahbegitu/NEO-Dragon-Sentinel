@@ -1,64 +1,50 @@
 const level_tb = require("../models/level_tb");
-const achievement_table = require("../models/user_achievements_tb");
+const addXpQuota = require('./xp_quota');
+const limitGainXpHour = 300 ;
+const limitGainXpDay = 1000 ;
 
-const levelRewards = [
-    { level: 5, roleId: "1487271116102701229", achievementId: 7 },
-    { level: 10, roleId: "1583117869418291282", achievementId: null },
 
-    { level: 15, roleId: "1583117731627147385", achievementId: null },
-    { level: 20, roleId: "1583117593084956702", achievementId: null },
 
-    { level: 25, roleId: "1487271274597191851", achievementId: 8 },
-    { level: 35, roleId: "1583117449069334743", achievementId: null },
 
-    { level: 50, roleId: "1487271507938775200", achievementId: 9 },
-    { level: 60, roleId: "1583117299014041751", achievementId: null },
-    { level: 75, roleId: "1487271663413231737", achievementId: 10 },
-    { level: 90, roleId: "1583116534149161021", achievementId: null },
-    { level: 100, roleId: "1487271946252193952", achievementId: 11 },
-];
-
-async function unlockAchievement(userId, achievementId) {
-    try {
-        const [, created] = await achievement_table.findOrCreate({
-            where: {
-                username_id: userId,
-                achievement_id: achievementId,
-            },
-            defaults: {
-                username_id: userId,
-                achievement_id: achievementId,
-            },
-        });
-
-        if (created) {
-            console.log(`Achievement ${achievementId} berhasil ditambahkan untuk ID: ${userId}`);
-        }
-    } catch (error) {
-        console.error(`Terjadi kesalahan saat menambahkan achievement ${achievementId} untuk ID: ${userId}`, error);
-    }
-}
-
-async function add_xp(userOrMember, gain_xp, client = null) {
+async function add_xp(userOrMember, gain_xp, client = null, ignoreLimit = false) {
     try {
         const user = userOrMember.user ?? userOrMember;
         const member = userOrMember.roles ? userOrMember : null;
 
+        let xp_quota_result = addXpQuota(user.id, gain_xp);
+
+        if(!ignoreLimit){
+            if(xp_quota_result.gained < gain_xp){
+                console.log(`[add_xp] User ${user.id} reached XP gain limit. Gained: ${xp_quota_result.gained}, Attempted: ${gain_xp}`);
+                gain_xp = xp_quota_result.gained;
+            }
+        }
+
+
         const [user_level_data] = await level_tb.findOrCreate({ where: { username_id: user.id }, defaults: { username_id: user.id, level: 1, xp: 0 } });
         const previousLevel = user_level_data.level;
         user_level_data.xp += gain_xp;
-        // add role for double check is already has role
+        /*
         if (member) {
+        // add role for double check is already has role
+
             for (const reward of levelRewards) {
                 if (user_level_data.level >= reward.level && !member.roles.cache.has(reward.roleId)) {
                     console.log(`[add_xp] trying to add role ${reward.roleId} to ${user.id} at level ${user_level_data.level}`);
                     await member.roles.add(reward.roleId).catch(() => null);
-                    if (reward.achievementId) {
-                        await unlockAchievement(user.id, reward.achievementId);
-                    }
+                }
+            }
+            // remove role for double check is already has role
+            for (const reward of levelRewards) {
+                if (user_level_data.level < reward.level && member.roles.cache.has(reward.roleId)) {
+                    console.log(`[add_xp] trying to remove role ${reward.roleId} from ${user.id} at level ${user_level_data.level}`);
+                    await member.roles.remove(reward.roleId).catch(() => null);
                 }
             }
         }
+        */
+
+
 
         let levelUps = 0;
 
@@ -71,14 +57,6 @@ async function add_xp(userOrMember, gain_xp, client = null) {
                 levelUps += 1;
                 max_xp = 10 * user_level_data.level * (user_level_data.level + 9);
 
-                if (member) {
-                    const reward = levelRewards.find(({ level }) => level === user_level_data.level);
-                    if (reward) {
-                        console.log(`[add_xp] trying to add role ${reward.roleId} to ${user.id} at level ${user_level_data.level}`);
-                        await member.roles.add(reward.roleId).catch(() => null);
-                        await unlockAchievement(user.id, reward.achievementId);
-                    }
-                }
             }
         } else if (gain_xp < 0) {
             while (user_level_data.xp < 0 && user_level_data.level > 1) {

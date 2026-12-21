@@ -17,6 +17,10 @@ const Achievement = sequelize.define('Achievement', {
     description: {
         type: DataTypes.TEXT,
         allowNull: false
+    },
+    xp_reward: {
+        type: DataTypes.BIGINT,
+        allowNull: true
     }
 }, {
     tableName: 'achievements_tb',

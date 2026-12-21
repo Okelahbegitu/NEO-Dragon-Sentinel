@@ -4,7 +4,10 @@ const { Client, Collection, GatewayIntentBits, Partials, Events } = require("dis
 const env = require('./config/env');
 const registerCommandHandler = require("./handlers/commandHandler");
 const registerEventHandler = require("./handlers/eventHandler");
-
+const {
+    loadQuota,
+    saveQuota
+} = require('./tempdata/xp_quota_storage');
 console.log('[BOT] Starting bot initialization...');
 
 const client = new Client({
@@ -54,5 +57,15 @@ registerEventHandler(client);
     process.exit(1);
   }
 })();
+
+process.on('SIGINT', () => {
+    saveQuota();
+    process.exit(0);
+});
+
+process.on('SIGTERM', () => {
+    saveQuota();
+    process.exit(0);
+});
 
 module.exports = client;

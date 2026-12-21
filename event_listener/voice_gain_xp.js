@@ -63,6 +63,7 @@ function ensureVoiceXpInterval(client) {
 module.exports = {
     name: Events.VoiceStateUpdate,
     async execute(oldState, newState) {
+        if(true) return // nonaktifkan fitur saat debuging
         if (!newState.guild || !newState.member || newState.member.user.bot) return;
 
         ensureVoiceXpInterval(newState.client);

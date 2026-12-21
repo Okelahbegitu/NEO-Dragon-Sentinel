@@ -1,0 +1,82 @@
+
+<svg width="985" height="453" viewBox="0 0 985 453"
+     fill="none" xmlns="http://www.w3.org/2000/svg">
+
+    <defs>
+        <clipPath id="avatarClip">
+            <circle cx="492.5" cy="105" r="48"/>
+        </clipPath>
+    </defs>
+
+    <!-- Background -->
+    <rect width="985" height="453" rx="16" fill="#15121B"/>
+    <rect width="985" height="5" fill="#7141AD"/>
+
+    <!-- Profile -->
+    <circle cx="492.5" cy="105" r="52"
+        stroke="#7141AD" stroke-width="3"/>
+
+    <image
+        href="{profile_picture_url}"
+        x="444.5" y="57"
+        width="96" height="96"
+        preserveAspectRatio="xMidYMid slice"
+        clip-path="url(#avatarClip)"
+    />
+
+    <text x="492.5" y="190"
+        text-anchor="middle"
+        fill="white"
+        font-family="DejaVu Sans"
+        font-size="30"
+        font-weight="700">{username}</text>
+
+    <text x="492.5" y="216"
+        text-anchor="middle"
+        fill="#A78BCB"
+        font-family="DejaVu Sans"
+        font-size="12"
+        letter-spacing="3">ACHIEVEMENTS</text>
+
+    <!-- Badge cards -->
+    <g fill="#211C29" stroke="#393044" stroke-width="1.5">
+
+        <rect x="115" y="260" width="170" height="150" rx="12"/>
+        <rect x="310" y="260" width="170" height="150" rx="12"/>
+        <rect x="505" y="260" width="170" height="150" rx="12"/>
+        <rect x="700" y="260" width="170" height="150" rx="12"/>
+
+    </g>
+
+    <!-- Category labels -->
+    <g fill="#A78BCB"
+       font-family="DejaVu Sans"
+       font-size="12"
+       font-weight="700"
+       text-anchor="middle">
+
+        <text x="200" y="287">Chat</text>
+        <text x="395" y="287">voice Chat</text>
+        <text x="590" y="287">Reaction</text>
+        <text x="785" y="287">Thread </text>
+
+    </g>
+
+    <!-- Badges -->
+    <image href="{bandge_1}"
+        x="157" y="300" width="86" height="86"
+        preserveAspectRatio="xMidYMid meet"/>
+
+    <image href="{bandge_2}"
+        x="352" y="300" width="86" height="86"
+        preserveAspectRatio="xMidYMid meet"/>
+
+    <image href="{bandge_3}"
+        x="547" y="300" width="86" height="86"
+        preserveAspectRatio="xMidYMid meet"/>
+
+    <image href="{bandge_4}"
+        x="742" y="300" width="86" height="86"
+        preserveAspectRatio="xMidYMid meet"/>
+
+</svg>

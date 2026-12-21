@@ -2,11 +2,31 @@ const { Events } = require("discord.js");
 const add_xp = require("../function/add_xp");
 const blacklist_channel = ["901086791451426886", "901078702476103791", "901079318195753010", "1144097480804417556"]
 
+let CD_map = new Map();
+let CD_time = 1000 * 60 * 1; // 1 menit
+
+
+
+
 module.exports = {
     name: Events.MessageCreate,
     async execute(message) {
+        //if(true) return // nonaktifkan fitur saat debuging
         if (message.author.bot) return;
         if (!message.guild) return;
+
+        if(CD_map.has(message.author.id)){
+            let lastTime = CD_map.get(message.author.id);
+            let currentTime = Date.now();
+
+            if(currentTime - lastTime < CD_time){
+                console.log(`[CD] User ${message.author.id} is on cooldown. Time left: ${(CD_time - (currentTime - lastTime)) / 1000}s`);
+                return;
+            }
+        }else{
+            CD_map.set(message.author.id, Date.now());
+        }
+
 
         const user = message.author;
 
@@ -22,7 +42,7 @@ module.exports = {
                 message.content.split(" ").length / 5
             );
 
-            let gain_xp = Math.floor((Math.random() * 10) + 15) + y;
+            let gain_xp = 20;
 
 
             const roles = message.member.roles.cache;
