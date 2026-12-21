@@ -34,7 +34,7 @@ module.exports = {
 
         data.total_messages++;
 
-        if (data.total_messages >= 1 && channel == '901075392746643536'*/) {
+        if (data.total_messages >= 1 && channel == '901075392746643536') {
             await addAchievement(user.id, 1, message.client)
         }
         if (data.total_messages >= 10) {
