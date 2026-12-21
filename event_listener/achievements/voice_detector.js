@@ -1,7 +1,6 @@
 const { Events } = require('discord.js');
 const tabel = require('../../models/user_stat_tb');
-const { where } = require('sequelize');
-const addAchievement = require('../../function/add_achievement')
+const addAchievement = require('../../function/add_achievement');
 
 const blacklist_channel = [
     '901078702476103791',
@@ -9,84 +8,101 @@ const blacklist_channel = [
     '901086791451426886',
     '1500757795685798061',
     '1583103076632363008'
-]
-let achievementInterval = null;
-function ensureVoice(client) {
-    if(achievementInterval) return;
+];
 
-    client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
-        const user = newState.member?.user
-        if (!user || user.bot) return
-
-        achievementInterval = setInterval(async () => {
-            if (oldState.channelId === newState.channelId) {
-                return
-            }
-            if(blacklist_channel.includes(oldState.channelId) || blacklist_channel.includes(newState.channelId)){
-                return
-            }
-
-
-            const [data, isCreated] = await tabel.findOrCreate({
-                where: {
-                    username_id: user.id,
-                },
-                defaults: {
-                    username_id: user.id,
-                }
-            });
-
-
-            data.total_voice_seconds += 1000 * 60 // 1 menit;
-
-
-            if(data.total_voice_seconds >= 1000 * 60 * 60 * 24){ // 24 jam
-                await addAchievement(user.id, 10, client)
-            }
-            if(data.total_voice_seconds >= 1000 * 60 * 60 * 6){ // 6 jam
-                await addAchievement(user.id, 9, client)
-            }
-            if(data.total_voice_seconds >= 1000 * 60 * 60 * 1){ // 1 jam
-                await addAchievement(user.id, 8, client)
-            }
-            if(data.total_voice_seconds >= 1000 * 60 * 30){ // 30 menit
-                await addAchievement(user.id, 7, client)
-            }
-            if(data.total_voice_seconds >= 1000 * 60 * 10){ // 10 menit
-                await addAchievement(user.id, 6, client)
-            }
-        },
-        1000 * 60) // 1 menit
-
-    })
-}
-
+const intervals = new Map();
 
 module.exports = {
     name: Events.VoiceStateUpdate,
 
     async execute(oldState, newState) {
-        const user = newState.member?.user
-        if (!user || user.bot) {
-            return
+        const user = newState.member?.user;
+
+        if (!user || user.bot) return;
+
+        const client = newState.client;
+        const guild = newState.guild;
+
+        const userId = user.id;
+
+        // Cek apakah user masih berada di channel yang sama
+        if (oldState.channelId === newState.channelId) return;
+
+        // Hentikan interval jika user keluar dari voice
+        if (!newState.channelId) {
+            clearInterval(intervals.get(userId));
+            intervals.delete(userId);
+            return;
         }
 
-        if (oldState.channelId === newState.channelId) {
-            return
-        }
-        if(blacklist_channel.includes(oldState.channelId) || blacklist_channel.includes(newState.channelId)){
-            return
+        // Cek blacklist
+        if (blacklist_channel.includes(newState.channelId)) {
+            clearInterval(intervals.get(userId));
+            intervals.delete(userId);
+            return;
         }
 
+        // Cegah interval duplikat
+        if (intervals.has(userId)) return;
 
-        const [data, isCreated] = await tabel.findOrCreate({
-            where: {
-                username_id: user.id,
-            },
-            defaults: {
-                username_id: user.id,
+        const interval = setInterval(async () => {
+            try {
+                const currentState = guild.voiceStates.cache.get(userId);
+
+                // User sudah tidak berada di voice
+                if (!currentState?.channelId) {
+                    clearInterval(intervals.get(userId));
+                    intervals.delete(userId);
+                    return;
+                }
+
+                // User masuk ke channel blacklist
+                if (blacklist_channel.includes(currentState.channelId)) {
+                    clearInterval(intervals.get(userId));
+                    intervals.delete(userId);
+                    return;
+                }
+
+                const [data] = await tabel.findOrCreate({
+                    where: {
+                        username_id: userId
+                    },
+                    defaults: {
+                        username_id: userId
+                    }
+                });
+
+                data.total_voice_seconds += 60;
+
+                await data.save();
+
+                // Achievement
+                if (data.total_voice_seconds >= 60 * 60 * 24) {
+                    await addAchievement(userId, 10, client);
+                }
+
+                if (data.total_voice_seconds >= 60 * 60 * 6) {
+                    await addAchievement(userId, 9, client);
+                }
+
+                if (data.total_voice_seconds >= 60 * 60) {
+                    await addAchievement(userId, 8, client);
+                }
+
+                if (data.total_voice_seconds >= 60 * 30) {
+                    await addAchievement(userId, 7, client);
+                }
+
+                if (data.total_voice_seconds >= 60 * 10) {
+                    await addAchievement(userId, 6, client);
+                }
+
+            } catch (error) {
+                console.error('Voice achievement error:', error);
             }
-        });
+
+        }, 1000 * 60);
+
+        intervals.set(userId, interval);
     }
-        
 };
