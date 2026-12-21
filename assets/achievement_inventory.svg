@@ -56,7 +56,7 @@
        text-anchor="middle">
 
         <text x="200" y="287">Chat</text>
-        <text x="395" y="287">voice Chat</text>
+        <text x="395" y="287">Voice Chat</text>
         <text x="590" y="287">Reaction</text>
         <text x="785" y="287">Thread </text>
 
