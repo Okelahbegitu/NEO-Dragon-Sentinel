@@ -1,5 +1,6 @@
 const { Events } = require('discord.js');
 const tabel = require('../../models/user_stat_tb');
+const countedThread = require('../../models/counted_thread_tb');
 const addAchievement = require('../../function/add_achievement')
 
 
@@ -28,34 +29,55 @@ module.exports = {
         }
 
 
-        const [data] = await tabel.findOrCreate({
-            where: {
-                username_id: channel.ownerId
-            },
-            defaults: {
-                username_id: channel.ownerId
+        const totalThreads = await tabel.sequelize.transaction(async transaction => {
+            const [, created] = await countedThread.findOrCreate({
+                where: {
+                    thread_id: channel.id
+                },
+                defaults: {
+                    thread_id: channel.id,
+                    owner_id: channel.ownerId
+                },
+                transaction
+            });
+
+            if (!created) {
+                return null;
             }
+
+            const [data] = await tabel.findOrCreate({
+                where: {
+                    username_id: channel.ownerId
+                },
+                defaults: {
+                    username_id: channel.ownerId
+                },
+                transaction
+            });
+
+            data.total_threads++;
+            await data.save({ transaction });
+            return data.total_threads;
         });
 
-        data.total_threads++;
+        if (totalThreads === null) {
+            return;
+        }
 
-        if (data.total_reactions >= 1) {
+        if (totalThreads >= 1) {
             await addAchievement(user.id, 16, message.client)
         }
-        if (data.total_reactions >= 3) {
+        if (totalThreads >= 3) {
             await addAchievement(user.id, 17, message.client)
         }
-        if (data.total_reactions >= 5) {
+        if (totalThreads >= 5) {
             await addAchievement(user.id, 18, message.client)
         }
-        if (data.total_reactions >= 10) {
+        if (totalThreads >= 10) {
             await addAchievement(user.id, 19, message.client)
         }
-        if (data.total_reactions >= 20) {
+        if (totalThreads >= 20) {
             await addAchievement(user.id, 17, message.client)
         }
-
-
-        await data.save();
     }
 };
