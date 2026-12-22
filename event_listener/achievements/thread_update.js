@@ -3,7 +3,14 @@ const tabel = require('../../models/user_stat_tb');
 const countedThread = require('../../models/counted_thread_tb');
 const addAchievement = require('../../function/add_achievement')
 
+const blacklistParentIds = [
+    '1144100227247259730', //forum
+    '901086791451426886', //yaping chat
+    '901078702476103791', //bot commands
+    '1579871086236016741', //story
+    '1501863119838773309' // creative
 
+]
 
 module.exports = {
     name: Events.MessageCreate,
@@ -13,6 +20,11 @@ module.exports = {
         const user = message.author
 
         if (user.bot || !channel.isThread() || !channel.ownerId) {
+            return
+        }
+
+
+        if(blacklistParentIds.includes(channel.parentId)){
             return
         }
 
