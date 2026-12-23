@@ -24,7 +24,7 @@ async function add_xp(userOrMember, gain_xp, client = null, ignoreLimit = false)
         const [user_level_data] = await level_tb.findOrCreate({ where: { username_id: user.id }, defaults: { username_id: user.id, level: 1, xp: 0 } });
         const previousLevel = user_level_data.level;
         user_level_data.xp += gain_xp;
-        /*
+
         if (member) {
         // add role for double check is already has role
 
@@ -42,7 +42,7 @@ async function add_xp(userOrMember, gain_xp, client = null, ignoreLimit = false)
                 }
             }
         }
-        */
+
 
 
 
