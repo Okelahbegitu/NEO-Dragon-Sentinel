@@ -3,7 +3,19 @@ const addXpQuota = require('./xp_quota');
 const limitGainXpHour = 300 ;
 const limitGainXpDay = 1000 ;
 
-
+let levelRewards = [
+    { level: 5, roleId: "1487271116102701229" },
+    { level: 10, roleId: "1583117869418291282" },
+    { level: 15, roleId: "1583117731627147385" },
+    { level: 20, roleId: "1583117593084956702" },
+    { level: 25, roleId: "1487271274597191851" },
+    { level: 35, roleId: "1583117449069334743" },
+    { level: 50, roleId: "1487271507938775200" },
+    { level: 60, roleId: "1583117299014041751" },
+    { level: 75, roleId: "1487271663413231737" },
+    { level: 90, roleId: "1583116534149161021" },
+    { level: 100, roleId: "1487271946252193952" },
+]
 
 
 async function add_xp(userOrMember, gain_xp, client = null, ignoreLimit = false) {
