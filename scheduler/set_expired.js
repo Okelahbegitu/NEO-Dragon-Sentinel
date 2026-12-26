@@ -1,11 +1,12 @@
 const cron = require("node-cron");
 const { Op, fn, col, literal } = require("sequelize");
 const tb = require("../models/crime_note_members_tb");
+const where = require("sequelize").where;
 
 cron.schedule("0 0 * * *", async () => {
     try {
         const [updatedCount] = await tb.update(
-            { status: "inactive" },
+            { status: "expired" },
             {
                 where: {
                     status: "active",
